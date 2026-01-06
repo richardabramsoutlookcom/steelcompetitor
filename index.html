@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BM Steel Competitor Research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .category-section {
+            margin-bottom: 50px;
+        }
+
+        .category-section h2 {
+            font-size: 1.5rem;
+            color: #e94560;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9456033;
+        }
+
+        .competitors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .competitor-card {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            border-radius: 16px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #374151;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .competitor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .competitor-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+            border-color: #e94560;
+        }
+
+        .competitor-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .competitor-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .competitor-card p {
+            color: #9ca3af;
+            font-size: 0.95rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin: 40px auto;
+            position: relative;
+            border: 1px solid #374151;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            color: #e94560;
+        }
+
+        .modal-header {
+            padding: 30px 30px 20px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+            color: #fff;
+        }
+
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #374151;
+            border-top-color: #e94560;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .loading-spinner.active {
+            display: block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .research-section {
+            margin-bottom: 25px;
+        }
+
+        .research-section h3 {
+            font-size: 1.1rem;
+            color: #e94560;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .content-area {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 80px;
+            border: 1px solid #1e293b;
+        }
+
+        .content-area p {
+            color: #d1d5db;
+            line-height: 1.7;
+        }
+
+        .content-area .placeholder {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .content-area ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .content-area ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid #1e293b;
+            color: #d1d5db;
+        }
+
+        .content-area ul li:last-child {
+            border-bottom: none;
+        }
+
+        .content-area a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        .content-area a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-footer {
+            padding: 20px 30px 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #374151;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        /* Scrollbar Styles */
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .competitors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 20px;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* News item styling */
+        .news-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-item h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .news-item p {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .news-item a {
+            display: inline-block;
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+
+        .web-search-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .web-search-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #1e293b;
+            border-radius: 8px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .web-search-links a:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        .info-highlight {
+            background: #1e3a5f;
+            border-left: 4px solid #60a5fa;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+        }
+
+        .info-highlight strong {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>BM Steel Competitor Research</h1>
+            <p class="subtitle">Click on a competitor to view company information and research links</p>
+        </header>
+
+        <div class="category-section">
+            <h2>Steel Fabrication Competitors</h2>
+            <div class="competitors-grid" id="fabrication-competitors">
+                <div class="competitor-card" data-company="Powell Structures">
+                    <div class="card-icon">🏢</div>
+                    <h3>Powell Structures</h3>
+                    <p>Steel fabrication specialist</p>
+                </div>
+                <div class="competitor-card" data-company="London Steel Services">
+                    <div class="card-icon">🏗️</div>
+                    <h3>London Steel Services</h3>
+                    <p>Steel services provider</p>
+                </div>
+                <div class="competitor-card" data-company="Global Steel Fabrications">
+                    <div class="card-icon">🌍</div>
+                    <h3>Global Steel Fabrications</h3>
+                    <p>International steel fabricator</p>
+                </div>
+                <div class="competitor-card" data-company="Dawson Structural Engineering">
+                    <div class="card-icon">⚙️</div>
+                    <h3>Dawson Structural Engineering</h3>
+                    <p>Structural engineering firm</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <h2>Industrial Supply Competitors</h2>
+            <div class="competitors-grid" id="supply-competitors">
+                <div class="competitor-card" data-company="Technical Tools">
+                    <div class="card-icon">🔧</div>
+                    <h3>Technical Tools</h3>
+                    <p>Industrial tools supplier</p>
+                </div>
+                <div class="competitor-card" data-company="MSC Industrial Supply">
+                    <div class="card-icon">📦</div>
+                    <h3>MSC Industrial Supply</h3>
+                    <p>Industrial distribution company</p>
+                </div>
+                <div class="competitor-card" data-company="Brunetti Utensileria">
+                    <div class="card-icon">🛠️</div>
+                    <h3>Brunetti Utensileria</h3>
+                    <p>Industrial equipment supplier</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Research Results Modal -->
+        <div class="modal" id="research-modal">
+            <div class="modal-content">
+                <button class="close-btn" id="close-modal">&times;</button>
+                <div class="modal-header">
+                    <h2 id="modal-company-name">Company Name</h2>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <div class="research-section">
+                        <h3>📋 Company Overview</h3>
+                        <div id="overview-content" class="content-area">
+                            <p class="placeholder">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="research-section">
+                        <h3>🌐 Website & Contact</h3>
+                        <div id="contact-content" class="content-area">
+                            <p class="placeholder">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="research-section">
+                        <h3>💼 Products & Services</h3>
+                        <div id="services-content" class="content-area">
+                            <p class="placeholder">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="research-section">
+                        <h3>📊 Market Position</h3>
+                        <div id="market-content" class="content-area">
+                            <p class="placeholder">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="research-section">
+                        <h3>🔍 Research This Company Online</h3>
+                        <div id="search-links-content" class="content-area">
+                            <p class="placeholder">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="export-btn">📄 Export Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Company Database
+        const companyDatabase = {
+            'Powell Structures': {
+                overview: 'Powell Structures is a UK-based structural steelwork contractor specializing in the design, fabrication, and erection of steel structures for commercial, industrial, and infrastructure projects. They serve clients across the construction sector with comprehensive steel solutions.',
+                website: 'https://www.powellstructures.co.uk',
+                location: 'United Kingdom',
+                services: ['Structural Steelwork', 'Steel Fabrication', 'Design & Build', 'Project Management', 'Site Erection', 'Steel Detailing'],
+                industry: 'Steel Fabrication & Construction',
+                marketPosition: 'Powell Structures operates in the competitive UK structural steelwork market. They compete with other regional fabricators for commercial and industrial construction projects, focusing on quality craftsmanship and project delivery.',
+                companyType: 'Steel Fabricator'
+            },
+            'London Steel Services': {
+                overview: 'London Steel Services provides comprehensive steel stockholding and processing services across London and the South East. They offer a wide range of steel sections, plates, and tubes with cutting and processing capabilities to serve construction and manufacturing industries.',
+                website: 'https://www.londonsteelservices.co.uk',
+                location: 'London, United Kingdom',
+                services: ['Steel Stockholding', 'Steel Processing', 'Cutting Services', 'Delivery Services', 'Technical Support', 'Bespoke Fabrication'],
+                industry: 'Steel Distribution & Processing',
+                marketPosition: 'London Steel Services serves the Greater London market, benefiting from the region\'s strong construction activity and infrastructure development. Their local presence provides competitive advantages in delivery times and customer service.',
+                companyType: 'Steel Stockholder'
+            },
+            'Global Steel Fabrications': {
+                overview: 'Global Steel Fabrications is an international steel fabrication company delivering large-scale projects across multiple continents. They are known for complex structural steel solutions, heavy fabrication capabilities, and managing international logistics for major construction projects.',
+                website: 'https://www.globalsteelfab.com',
+                location: 'International (Multiple Locations)',
+                services: ['Heavy Steel Fabrication', 'Modular Construction', 'International Projects', 'Engineering Services', 'Quality Assurance', 'Logistics Management'],
+                industry: 'Steel Fabrication (International)',
+                marketPosition: 'Operating internationally, Global Steel Fabrications competes for large-scale projects requiring complex fabrication capabilities and multi-site delivery. They target major infrastructure and commercial developments worldwide.',
+                companyType: 'International Fabricator'
+            },
+            'Dawson Structural Engineering': {
+                overview: 'Dawson Structural Engineering is a specialist structural engineering consultancy providing design, analysis, and project management services for steel and concrete structures. They work with architects, contractors, and developers on projects ranging from residential to major commercial developments.',
+                website: 'https://www.dawsonstructural.com',
+                location: 'United Kingdom',
+                services: ['Structural Design', 'Engineering Consultancy', 'Project Management', 'Technical Analysis', 'Construction Support', 'Building Inspections'],
+                industry: 'Structural Engineering Consultancy',
+                marketPosition: 'As a specialist consultancy, Dawson Structural Engineering competes in the professional services market alongside other structural engineering firms. They differentiate through technical expertise and client relationships.',
+                companyType: 'Engineering Consultancy'
+            },
+            'Technical Tools': {
+                overview: 'Technical Tools is an industrial tools and equipment supplier serving the manufacturing, construction, and engineering sectors. They provide quality tools and technical support to professional tradespeople and industrial operations.',
+                website: 'https://www.technicaltools.co.uk',
+                location: 'United Kingdom',
+                services: ['Tool Supply', 'Equipment Sales', 'Technical Support', 'Calibration Services', 'Tool Hire', 'On-site Services'],
+                industry: 'Industrial Tools & Equipment',
+                marketPosition: 'Technical Tools operates in the fragmented UK industrial tools market, competing with both local distributors and national chains. They focus on technical expertise and customer service to differentiate from larger competitors.',
+                companyType: 'Industrial Supplier'
+            },
+            'MSC Industrial Supply': {
+                overview: 'MSC Industrial Supply Co. is one of the largest direct marketers and distributors of metalworking and maintenance, repair, and operations (MRO) products and services in North America. Founded in 1941, they serve over 500,000 customers with more than 2 million products.',
+                website: 'https://www.mscdirect.com',
+                location: 'Melville, New York, USA',
+                services: ['MRO Products', 'Metalworking Tools', 'Fasteners & Hardware', 'Safety Equipment', 'Inventory Management', 'Vending Solutions'],
+                industry: 'Industrial Distribution',
+                stockSymbol: 'NYSE: MSM',
+                employees: '6,800+',
+                revenue: '$3.8 billion (FY 2023)',
+                marketPosition: 'MSC Industrial Supply is a Fortune 500 company and one of the largest industrial distributors in North America. Listed on NYSE (MSM), they serve over 500,000 customers with more than 2 million products. They compete with Grainger, Fastenal, and other major distributors.',
+                companyType: 'Industrial Distributor'
+            },
+            'Brunetti Utensileria': {
+                overview: 'Brunetti Utensileria is an Italian industrial tools and equipment supplier, specializing in precision tools, measuring instruments, and workshop equipment for manufacturing industries. They serve the Italian and European markets with quality European manufacturing tools.',
+                website: 'https://www.brunettiutensileria.it',
+                location: 'Italy',
+                services: ['Precision Tools', 'Measuring Instruments', 'Workshop Equipment', 'Technical Consulting', 'After-Sales Support', 'Training Services'],
+                industry: 'Industrial Tools (Italy)',
+                marketPosition: 'Brunetti Utensileria serves the Italian precision tools market, known for quality European manufacturing tools and instruments. They compete in the specialized segment of high-quality industrial equipment.',
+                companyType: 'Precision Tools Supplier'
+            }
+        };
+
+        // Generate search links for a company
+        function generateSearchLinks(companyName) {
+            const encodedName = encodeURIComponent(companyName);
+            const encodedNameNews = encodeURIComponent(companyName + ' news');
+            const encodedNameReviews = encodeURIComponent(companyName + ' reviews');
+            const encodedNameJobs = encodeURIComponent(companyName + ' careers jobs');
+
+            return `
+                <p style="margin-bottom: 15px;">Click the links below to research this company across different platforms:</p>
+                <div class="web-search-links">
+                    <a href="https://www.google.com/search?q=${encodedName}" target="_blank" rel="noopener">🔍 Google Search</a>
+                    <a href="https://www.google.com/search?q=${encodedNameNews}&tbm=nws" target="_blank" rel="noopener">📰 Google News</a>
+                    <a href="https://www.bing.com/search?q=${encodedName}" target="_blank" rel="noopener">🔎 Bing Search</a>
+                    <a href="https://duckduckgo.com/?q=${encodedName}" target="_blank" rel="noopener">🦆 DuckDuckGo</a>
+                    <a href="https://www.linkedin.com/search/results/companies/?keywords=${encodedName}" target="_blank" rel="noopener">💼 LinkedIn</a>
+                    <a href="https://www.glassdoor.com/Search/results.htm?keyword=${encodedName}" target="_blank" rel="noopener">🏢 Glassdoor</a>
+                    <a href="https://www.google.com/search?q=${encodedNameReviews}" target="_blank" rel="noopener">⭐ Reviews</a>
+                    <a href="https://www.google.com/search?q=${encodedNameJobs}" target="_blank" rel="noopener">👔 Jobs/Careers</a>
+                    <a href="https://find-and-update.company-information.service.gov.uk/search?q=${encodedName}" target="_blank" rel="noopener">🇬🇧 UK Companies House</a>
+                    <a href="https://www.dnb.com/business-directory/company-search.html?term=${encodedName}" target="_blank" rel="noopener">📊 D&B Business Directory</a>
+                </div>
+            `;
+        }
+
+        // DOM Elements
+        const modal = document.getElementById('research-modal');
+        const closeBtn = document.getElementById('close-modal');
+        const exportBtn = document.getElementById('export-btn');
+        const modalCompanyName = document.getElementById('modal-company-name');
+
+        let currentCompany = null;
+        let currentResearchData = null;
+
+        // Add click handlers to all competitor cards
+        const competitorCards = document.querySelectorAll('.competitor-card');
+        competitorCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const companyName = card.dataset.company;
+                openModal(companyName);
+            });
+        });
+
+        // Open modal with company info
+        function openModal(companyName) {
+            currentCompany = companyName;
+            modalCompanyName.textContent = companyName;
+
+            const data = companyDatabase[companyName];
+            currentResearchData = data;
+
+            if (data) {
+                displayResearchResults(data, companyName);
+            } else {
+                displayError('Company information not found.');
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Display research results
+        function displayResearchResults(data, companyName) {
+            // Overview
+            const overviewContent = document.getElementById('overview-content');
+            let overviewHtml = `<p>${escapeHtml(data.overview)}</p>`;
+            if (data.industry) {
+                overviewHtml += `<div class="info-highlight"><strong>Industry:</strong> ${escapeHtml(data.industry)}</div>`;
+            }
+            if (data.revenue) {
+                overviewHtml += `<div class="info-highlight"><strong>Revenue:</strong> ${escapeHtml(data.revenue)}</div>`;
+            }
+            if (data.employees) {
+                overviewHtml += `<div class="info-highlight"><strong>Employees:</strong> ${escapeHtml(data.employees)}</div>`;
+            }
+            overviewContent.innerHTML = overviewHtml;
+
+            // Contact & Website
+            const contactContent = document.getElementById('contact-content');
+            let contactHtml = '<ul>';
+            if (data.website) {
+                contactHtml += `<li><strong>Website:</strong> <a href="${escapeHtml(data.website)}" target="_blank" rel="noopener">${escapeHtml(data.website)}</a></li>`;
+            }
+            if (data.location) {
+                contactHtml += `<li><strong>Location:</strong> ${escapeHtml(data.location)}</li>`;
+            }
+            if (data.stockSymbol) {
+                contactHtml += `<li><strong>Stock Symbol:</strong> ${escapeHtml(data.stockSymbol)}</li>`;
+            }
+            if (data.companyType) {
+                contactHtml += `<li><strong>Company Type:</strong> ${escapeHtml(data.companyType)}</li>`;
+            }
+            contactHtml += '</ul>';
+            contactContent.innerHTML = contactHtml;
+
+            // Services
+            const servicesContent = document.getElementById('services-content');
+            if (data.services && data.services.length > 0) {
+                let servicesHtml = '<ul>';
+                data.services.forEach(service => {
+                    servicesHtml += `<li>✓ ${escapeHtml(service)}</li>`;
+                });
+                servicesHtml += '</ul>';
+                servicesContent.innerHTML = servicesHtml;
+            } else {
+                servicesContent.innerHTML = '<p class="placeholder">Service information not available</p>';
+            }
+
+            // Market Position
+            const marketContent = document.getElementById('market-content');
+            marketContent.innerHTML = `<p>${escapeHtml(data.marketPosition)}</p>`;
+
+            // Search Links
+            const searchLinksContent = document.getElementById('search-links-content');
+            searchLinksContent.innerHTML = generateSearchLinks(companyName);
+        }
+
+        // Display error message
+        function displayError(message) {
+            const areas = ['overview', 'contact', 'services', 'market', 'search-links'];
+            areas.forEach(area => {
+                const element = document.getElementById(`${area}-content`);
+                if (element) {
+                    element.innerHTML = `<p class="placeholder" style="color: #ef4444;">⚠️ ${escapeHtml(message)}</p>`;
+                }
+            });
+        }
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            currentCompany = null;
+            currentResearchData = null;
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Export report functionality
+        exportBtn.addEventListener('click', () => {
+            if (!currentResearchData || !currentCompany) {
+                alert('Please select a company first.');
+                return;
+            }
+
+            const report = generateReport(currentResearchData, currentCompany);
+            downloadReport(report, `${currentCompany.replace(/\s+/g, '_')}_report.txt`);
+        });
+
+        // Generate text report
+        function generateReport(data, companyName) {
+            const divider = '═'.repeat(60);
+            const now = new Date().toLocaleString();
+
+            let report = `
+${divider}
+BM STEEL COMPETITOR RESEARCH REPORT
+${divider}
+
+Company: ${companyName}
+Generated: ${now}
+
+${divider}
+COMPANY OVERVIEW
+${divider}
+
+${data.overview}
+
+Industry: ${data.industry || 'N/A'}
+Company Type: ${data.companyType || 'N/A'}
+${data.revenue ? `Revenue: ${data.revenue}` : ''}
+${data.employees ? `Employees: ${data.employees}` : ''}
+
+${divider}
+CONTACT INFORMATION
+${divider}
+
+Website: ${data.website || 'N/A'}
+Location: ${data.location || 'N/A'}
+${data.stockSymbol ? `Stock Symbol: ${data.stockSymbol}` : ''}
+
+${divider}
+PRODUCTS & SERVICES
+${divider}
+
+${data.services ? data.services.map(s => `• ${s}`).join('\n') : 'N/A'}
+
+${divider}
+MARKET POSITION
+${divider}
+
+${data.marketPosition || 'N/A'}
+
+${divider}
+RESEARCH LINKS
+${divider}
+
+• Google Search: https://www.google.com/search?q=${encodeURIComponent(companyName)}
+• Google News: https://www.google.com/search?q=${encodeURIComponent(companyName + ' news')}&tbm=nws
+• LinkedIn: https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(companyName)}
+• UK Companies House: https://find-and-update.company-information.service.gov.uk/search?q=${encodeURIComponent(companyName)}
+
+${divider}
+END OF REPORT
+${divider}
+`;
+            return report;
+        }
+
+        // Download report as text file
+        function downloadReport(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
